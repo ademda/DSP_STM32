@@ -1,0 +1,2 @@
+../Filters/Src/FIRFilter.c:12:6:FIRFilter_Init	24	static
+../Filters/Src/FIRFilter.c:21:7:FIRFilter_Update	24	static

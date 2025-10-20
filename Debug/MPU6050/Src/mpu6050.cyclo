@@ -1,0 +1,8 @@
+../MPU6050/Src/mpu6050.c:13:19:MPU6050_Init	9
+../MPU6050/Src/mpu6050.c:71:6:MPU6050_Read_Accel	1
+../MPU6050/Src/mpu6050.c:89:6:MPU6050_Read_Gyro	2
+../MPU6050/Src/mpu6050.c:121:19:MPU6050_Read_Accel_DMA	2
+../MPU6050/Src/mpu6050.c:128:6:MPU6050_Read_Accel_DMA_Complete	1
+../MPU6050/Src/mpu6050.c:145:19:MPU6050_Read_Gyro_DMA	2
+../MPU6050/Src/mpu6050.c:152:6:MPU6050_Read_Gyro_DMA_Complete	1
+../MPU6050/Src/mpu6050.c:173:19:MPU6050_ClearInterrupt	2
