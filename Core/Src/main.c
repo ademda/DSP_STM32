@@ -130,7 +130,7 @@ int main(void)
     /* USER CODE BEGIN 3 */
     if (imu.calib_status == MPU6050_CALIBRATED){
       if ((HAL_GetTick() - kalmanPredTimer) >= KALMAN_PREDICT_PERIOD_MS){
-        KalmanRollPitch_Predict(&kal, &imu, KALMAN_PREDICT_PERIOD_MS);
+        KalmanRollPitch_Predict(&kal, &imu, KALMAN_PREDICT_PERIOD_MS / 1000.0f);
         kalmanPredTimer = HAL_GetTick();
       }
 

@@ -62,14 +62,14 @@ void KalmanRollPitch_Predict(KalmanRollPitch_t *kal, MPU6050_t *imu, float T){
 	float q = imu->Gy;
 	float r = imu->Gz;
 	/* Predict */
-	printf("gyro readings:\n");
-    printf("[%.6f, %.6f, %.6f]\n", p, q, r);
-	if (kal->phi_rad>M_PI || kal->phi_rad<-M_PI){
-		printf("phi out of range ");
-	}
-	if (kal->theta_rad>M_PI || kal->theta_rad<-M_PI ){
-		printf("theta out of range ");
-	}
+//	printf("gyro readings:\n");
+//    printf("[%.6f, %.6f, %.6f]\n", p, q, r);
+//	if (kal->phi_rad>M_PI || kal->phi_rad<-M_PI){
+//		printf("phi out of range ");
+//	}
+//	if (kal->theta_rad>M_PI || kal->theta_rad<-M_PI ){
+//		printf("theta out of range ");
+//	}
 	angle_round(&kal->phi_rad);
 	angle_round(&kal->theta_rad);
 	float sp = sinf(kal->phi_rad); float cp = cosf(kal->phi_rad);
@@ -88,9 +88,9 @@ void KalmanRollPitch_Predict(KalmanRollPitch_t *kal, MPU6050_t *imu, float T){
 	float F[4] = {tt *(cp*q - sp*r), (r*cp+q*sp)*(tt*tt+1.0f),
 	-(r*cp+q*sp),0.0f};
 	
-	printf("Jacobian gyro matrix:\n");
+	/*printf("Jacobian gyro matrix:\n");
     printf("[%.6f, %.6f]\n", F[0], F[1]);
-    printf("[%.6f, %.6f]\n", F[2], F[3]);
+    printf("[%.6f, %.6f]\n", F[2], F[3]);*/
 
 	/*Predict Covariance Matrix*/
 	/*P+ = FP-F' + Q*/
@@ -105,9 +105,9 @@ void KalmanRollPitch_Predict(KalmanRollPitch_t *kal, MPU6050_t *imu, float T){
 	_mulmat(F_P,Ft,F_P_Ft,2,2,2);
 	//float Ptmp[4] = {0.0f,0.0f,0.0f,0.0f};
 	_addmat(F_P_Ft,kal->Q,kal->P,2,2);
-	printf("Cov Pred matrix:\n");
+	/*printf("Cov Pred matrix:\n");
     printf("[%.6f, %.6f]\n", F_P_Ft[0], F_P_Ft[1]);
-    printf("[%.6f, %.6f]\n", F_P_Ft[2], F_P_Ft[3]);
+    printf("[%.6f, %.6f]\n", F_P_Ft[2], F_P_Ft[3]);*/
 
 }
 void KalmanRollPitch_Update(KalmanRollPitch_t *kal, MPU6050_t *imu){
@@ -121,20 +121,20 @@ void KalmanRollPitch_Update(KalmanRollPitch_t *kal, MPU6050_t *imu){
     float h[3] = {g*st,-g*ct*sp,-g*ct*cp};
     // Innovation y = z - h
     float y[3] = {imu->Ax - h[0],imu->Ay - h[1],imu->Az - h[2]};
-	printf("Accel values matrix:\n");
+	/*printf("Accel values matrix:\n");
 	printf("[%.6f, %.6f, %.6f]\n", imu->Ax, imu->Ay, imu->Az);
 
 	printf("innovation matrix:\n");
-	printf("[%.6f, %.6f, %.6f]\n", y[0], y[1], y[2]);
+	printf("[%.6f, %.6f, %.6f]\n", y[0], y[1], y[2]);*/
     
     // Jacobian C (3x2) - partial derivatives of h with respect to state [phi, theta]
     float C[6] ={0.0f,g*ct,
     		-g*ct*cp,g*st*sp,
 			g*ct*sp,g*st*cp};
-	printf("Jacobian accel matrix:\n");
+	/*printf("Jacobian accel matrix:\n");
     printf("[%.6f, %.6f]\n", C[0], C[1]);
     printf("[%.6f, %.6f]\n", C[2], C[3]);
-    printf("[%.6f, %.6f]\n", C[4], C[5]);	
+    printf("[%.6f, %.6f]\n", C[4], C[5]);	*/
     /******************* Kalman Gain calculation  ********************/
     // K = (P)*C'[(C*P*C' + R)^-1]
 
@@ -151,16 +151,16 @@ void KalmanRollPitch_Update(KalmanRollPitch_t *kal, MPU6050_t *imu){
     _addmat(C_P_Ct,kal->R,C_P_Ct_R,3,3);
 
     // Print C_P_Ct_R matrix (3x3)
-    printf("C_P_Ct_R matrix:\n");
+    /*printf("C_P_Ct_R matrix:\n");
     printf("[%.6f, %.6f, %.6f]\n", C_P_Ct_R[0], C_P_Ct_R[1], C_P_Ct_R[2]);
     printf("[%.6f, %.6f, %.6f]\n", C_P_Ct_R[3], C_P_Ct_R[4], C_P_Ct_R[5]);
-    printf("[%.6f, %.6f, %.6f]\n", C_P_Ct_R[6], C_P_Ct_R[7], C_P_Ct_R[8]);
+    printf("[%.6f, %.6f, %.6f]\n", C_P_Ct_R[6], C_P_Ct_R[7], C_P_Ct_R[8]);*/
 
     float C_P_Ct_R_inv[9] = {0.0f,0.0f,0.0f,0.0f,0.0f,0.0f,0.0f,0.0f,0.0f};
 
     bool invert_success = invert(C_P_Ct_R,C_P_Ct_R_inv,3);	
 	if (!invert_success) {
-    	printf("Matrix inversion failed, skipping update\n");
+    	//printf("Matrix inversion failed, skipping update\n");
     	return;  // Skip this update
 	}	
 
@@ -207,16 +207,18 @@ void KalmanRollPitch_Update(KalmanRollPitch_t *kal, MPU6050_t *imu){
     //printf("K_gain: %.6f, %.6f\n", K00, K11);
 
     // 2. Log Covariance Matrix Trace (should decrease then stabilize)
-    float P_trace =kal->P[0] + kal->P[2];
-    printf("%.3f,%.3f\r\n", (kal->phi_rad), (kal->theta_rad));
-    //printf("P_trace: %.6f\n", P_trace);
+    //float P_trace =kal->P[0] + kal->P[2];
+	angle_round(&kal->phi_rad);
+	angle_round(&kal->theta_rad);
+    printf("%.3f,%.3f\r\n", (kal->phi_rad*180), (kal->theta_rad*180));
+	//printf("P_trace: %.6f\n", P_trace);
 
     // 3. Log Innovation (measurement - prediction, should be small)
 
     //printf("Innovation: %.3f, %.3f\n", h0, imu->Ax);
     // Convert accelerometer to angles first
-    float meas_phi = atan2f(-imu->Ay, -imu->Az);
-    float meas_theta = atan2f(imu->Ax, sqrtf(imu->Ay*imu->Ay + imu->Az*imu->Az));
+   // float meas_phi = atan2f(-imu->Ay, -imu->Az);
+    //float meas_theta = atan2f(imu->Ax, sqrtf(imu->Ay*imu->Ay + imu->Az*imu->Az));
     // 4. Log Prediction vs Measurement
     /*printf("Out: %.1f°, %.1f° | Meas: %.1f°, %.1f°\n",
        kal->phi_rad * 180.0f/3.14159f, 
