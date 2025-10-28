@@ -25,6 +25,11 @@ typedef enum {
     MPU6050_GYRO_READING
 } MPU6050_State_t;
 
+typedef enum {
+    MPU6050_CALIBRATING,
+	MPU6050_CALIBRATED,
+} MPU6050_CalibState_t;
+
 typedef struct{
 	/* I2C Typedef	*/
 	I2C_HandleTypeDef *i2cHandle;
@@ -48,6 +53,8 @@ typedef struct{
 	float Gzvelbias;
 	/*Reading status*/
 	uint8_t state;
+	/*Calibratint status*/
+	uint8_t calib_status;
 } MPU6050_t;
 
 HAL_StatusTypeDef MPU6050_Init(MPU6050_t *imu);

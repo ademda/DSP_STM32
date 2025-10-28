@@ -119,7 +119,6 @@ int main(void)
   if (MPU6050_Init(&imu) != HAL_OK){
 	  Error_Handler();
   }
-  Calibrate_Gyro(&imu);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -129,25 +128,27 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-	  if ((HAL_GetTick() - kalmanPredTimer) >= KALMAN_PREDICT_PERIOD_MS){
-		  //KalmanRollPitch_Predict(&kal, &imu, KALMAN_PREDICT_PERIOD_MS);
-		  kalmanPredTimer = HAL_GetTick();
-	  }
+    if (imu.calib_status == MPU6050_CALIBRATED){
+      if ((HAL_GetTick() - kalmanPredTimer) >= KALMAN_PREDICT_PERIOD_MS){
+        KalmanRollPitch_Predict(&kal, &imu, KALMAN_PREDICT_PERIOD_MS);
+        kalmanPredTimer = HAL_GetTick();
+      }
 
-	  if ((HAL_GetTick() - kalmanUpTimer) >= KALMAN_UPDATE_PERIOD_MS){
-		  //KalmanRollPitch_Update(&kal, &imu);
-		  kalmanUpTimer = HAL_GetTick();
-	  }
+      if ((HAL_GetTick() - kalmanUpTimer) >= KALMAN_UPDATE_PERIOD_MS){
+        KalmanRollPitch_Update(&kal, &imu);
+        kalmanUpTimer = HAL_GetTick();
+      }
 
-	  if ((HAL_GetTick() - kalmanLogTimer) >= LOGGING_PERIOD_MS){
-		  kal_phi_deg = kal.phi_rad * 180 / 3.1416;
-		  kal_theta_deg= kal.theta_rad * 180 / 3.1416;
-		  //phi:roll; theta:pitch
-		  //printf("%.3f,%.3f\r\n", (imu.roll), (imu.pitch));
+      if ((HAL_GetTick() - kalmanLogTimer) >= LOGGING_PERIOD_MS){
+        kal_phi_deg = kal.phi_rad * 180 / 3.1416;
+        kal_theta_deg= kal.theta_rad * 180 / 3.1416;
+        //phi:roll; theta:pitch
+        //printf("%.3f,%.3f\r\n", (imu.roll), (imu.pitch));
 
-		  kalmanLogTimer = HAL_GetTick();
-		  //printf("%.3f,%.3f,%.3f\r\n", (imu.pitch), (kal.theta_rad));
-	  }
+        kalmanLogTimer = HAL_GetTick();
+        //printf("%.3f,%.3f,%.3f\r\n", (imu.pitch), (kal.theta_rad));
+      }
+    }
   }
   /* USER CODE END 3 */
 }

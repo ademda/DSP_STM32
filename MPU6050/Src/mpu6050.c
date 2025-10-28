@@ -8,7 +8,9 @@
 #include "main.h"
 
 extern I2C_HandleTypeDef hi2c1;
-
+float Gx_sum = 0, Gy_sum = 0, Gz_sum = 0;
+const int NUM_SAMPLES = 500;
+uint16_t calib_iter = 0;
 
 HAL_StatusTypeDef MPU6050_Init(MPU6050_t *imu){
 
@@ -30,6 +32,7 @@ HAL_StatusTypeDef MPU6050_Init(MPU6050_t *imu){
 	imu->pitch = 0;
 	imu->roll = 0;
 	imu->state = MPU6050_IDLE;
+	imu->calib_status = MPU6050_CALIBRATING;
 	
 	uint8_t check = 0;
 	uint8_t Data = 0;
@@ -61,7 +64,7 @@ HAL_StatusTypeDef MPU6050_Init(MPU6050_t *imu){
         Error_Handler();
     }
     
-    Data = 0x9;  // SMPLRT_DIV = 9 for 100Hz sampling //13 for 50Hz
+    Data = 0x09;  // SMPLRT_DIV = 9 for 100Hz sampling //13 for 50Hz
     if (HAL_I2C_Mem_Write(&hi2c1, MPU6050_ADDR, SMPLRT_DIV_REG, 1, &Data, 1, 1000)){
         Error_Handler();
     }
@@ -149,8 +152,6 @@ void MPU6050_Read_Accel_DMA_Complete(MPU6050_t *imu){
 	imu->Az = Az;
 }
 
-
-
 HAL_StatusTypeDef MPU6050_Read_Gyro_DMA(MPU6050_t *imu){
 	if (HAL_I2C_Mem_Read_DMA(imu->i2cHandle, MPU6050_ADDR, 0x43, 1, imu->gyroRxBuf, 8)){
 		return HAL_ERROR;
@@ -170,23 +171,36 @@ void MPU6050_Read_Gyro_DMA_Complete(MPU6050_t *imu){
 	float Gy = (float)Gyro_Y_RAW / 131.0;
 	float Gz = (float)Gyro_Z_RAW / 131.0;
 
-	imu->Gx = Gx - imu->Gxvelbias;
-	imu->Gy = Gy - imu->Gyvelbias;
-	imu->Gz = Gz - imu->Gzvelbias;
+	if (imu->calib_status == MPU6050_CALIBRATING){
+		calib_iter++;
+		Gx_sum += Gx;
+        Gy_sum += Gy;
+        Gz_sum += Gz;
+		if (calib_iter >= NUM_SAMPLES){
+			imu->Gxvelbias = Gx_sum / NUM_SAMPLES;
+    		imu->Gyvelbias = Gy_sum / NUM_SAMPLES;
+    		imu->Gzvelbias = Gz_sum / NUM_SAMPLES;
+			imu->calib_status = MPU6050_CALIBRATED;
+		}
+	}
+	else if (imu->calib_status == MPU6050_CALIBRATED){
+		imu->Gx = Gx - imu->Gxvelbias ;
+		imu->Gy = Gy - imu->Gyvelbias ;
+		imu->Gz = Gz - imu->Gzvelbias ;
+		float dt = 0.01; // example: if sampling at 100 Hz
 
-	float dt = 0.01; // example: if sampling at 100 Hz
-
-	// Integrate angular velocity to get angle
-	imu->Gxang += imu->Gx * dt;
-	imu->Gyang += imu->Gy * dt;
-	imu->Gzang += imu->Gz * dt;
-	printf("pitch:");
-    printf("[%.6f]\n", imu->Gxang);
-	printf("roll:");
-    printf("[%.6f]\n", imu->Gyang);
+		// Integrate angular velocity to get angle
+		imu->Gxang += imu->Gx * dt;
+		imu->Gyang += imu->Gy * dt;
+		imu->Gzang += imu->Gz * dt;
+		/*printf("pitch:");
+		printf("[%.6f]\n", imu->Gxang);
+		printf("roll:");
+		printf("[%.6f]\n", imu->Gyang);*/
+	}
 }
 
-void Calibrate_Gyro(MPU6050_t *imu){
+/*void Calibrate_Gyro(MPU6050_t *imu){
     float Gx_sum = 0, Gy_sum = 0, Gz_sum = 0;
     const int NUM_SAMPLES = 50;  // More samples for better accuracy
     
@@ -220,7 +234,7 @@ void Calibrate_Gyro(MPU6050_t *imu){
     imu->Gxvelbias = Gx_sum / NUM_SAMPLES;
     imu->Gyvelbias = Gy_sum / NUM_SAMPLES;
     imu->Gzvelbias = Gz_sum / NUM_SAMPLES;
-}
+}*/
 
 HAL_StatusTypeDef MPU6050_ClearInterrupt(MPU6050_t *imu){
 	uint8_t intStatus ;
