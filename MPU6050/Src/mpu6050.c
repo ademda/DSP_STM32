@@ -18,6 +18,12 @@ HAL_StatusTypeDef MPU6050_Init(MPU6050_t *imu){
 	imu->Gx = 0;
 	imu->Gy = 0;
 	imu->Gz = 0;
+	imu->Gxang = 0;
+	imu->Gyang = 0;
+	imu->Gzang = 0;
+	imu->Gxvelbias = 0;
+	imu->Gyvelbias = 0;
+	imu->Gzvelbias = 0;
 	memset(imu->accRxBuf, 0, sizeof(imu->accRxBuf));
 	memset(imu->gyroRxBuf, 0, sizeof(imu->gyroRxBuf));
 	imu->i2cHandle = &hi2c1;
@@ -55,7 +61,7 @@ HAL_StatusTypeDef MPU6050_Init(MPU6050_t *imu){
         Error_Handler();
     }
     
-    Data = 0x0;  // SMPLRT_DIV = 9 for 100Hz sampling //13 for 50Hz
+    Data = 0x9;  // SMPLRT_DIV = 9 for 100Hz sampling //13 for 50Hz
     if (HAL_I2C_Mem_Write(&hi2c1, MPU6050_ADDR, SMPLRT_DIV_REG, 1, &Data, 1, 1000)){
         Error_Handler();
     }
@@ -68,7 +74,7 @@ HAL_StatusTypeDef MPU6050_Init(MPU6050_t *imu){
 	return HAL_OK;
 }
 
-void MPU6050_Read_Accel(float *pAx, float *pAy, float *pAz, float *pitch, float* roll){
+void MPU6050_Read_Accel(MPU6050_t *imu){
 	uint8_t Rec_Data[6];
 	HAL_I2C_Mem_Read (&hi2c1, MPU6050_ADDR, 0x3B, 1, Rec_Data, 6, 1000);
 
@@ -81,13 +87,14 @@ void MPU6050_Read_Accel(float *pAx, float *pAy, float *pAz, float *pitch, float*
 	float Az = (float)Accel_Z_RAW / 16384.0;
 
 	// Compute tilt angles (in degrees)
-	*pitch = atan2f(Ay, sqrtf(Ax * Ax + Az * Az)) * 180.0f / M_PI;
-	*roll  = atan2f(-Ax, sqrtf(Ay * Ay + Az * Az)) * 180.0f / M_PI;
-
+	imu->pitch = atan2f(Ay, sqrtf(Ax * Ax + Az * Az)) * 180.0f / M_PI;
+	imu->roll  = atan2f(-Ax, sqrtf(Ay * Ay + Az * Az)) * 180.0f / M_PI;
+	imu->Ax = Ax;
+	imu->Ay = Ay;
+	imu->Az = Az;
 }
 
-void MPU6050_Read_Gyro(float *pGx, float *pGy, float *pGz){
-	static float angleX = 0, angleY = 0, angleZ = 0;
+void MPU6050_Read_Gyro(MPU6050_t *imu){
 
 	uint8_t Rec_Data[6] ;
 	memset(Rec_Data, 0,sizeof(Rec_Data));
@@ -103,18 +110,18 @@ void MPU6050_Read_Gyro(float *pGx, float *pGy, float *pGz){
 	float Gx = (float)Gyro_X_RAW / 131.0;
 	float Gy = (float)Gyro_Y_RAW / 131.0;
 	float Gz = (float)Gyro_Z_RAW / 131.0;
-
+	
+	imu->Gx = Gx - imu->Gxvelbias;
+	imu->Gy = Gy - imu->Gyvelbias;
+	imu->Gz = Gz - imu->Gzvelbias;
+	
 	float dt = 0.01; // example: if sampling at 100 Hz
 
 	// Integrate angular velocity to get angle
-	angleX += Gx * dt;
-	angleY += Gy * dt;
-	angleZ += Gz * dt;
-
-	// Return or store results
-	*pGx = angleX;
-	*pGy = angleY;
-	*pGz = angleZ;
+	imu->Gxang += imu->Gx * dt;
+	imu->Gyang += imu->Gy * dt;
+	imu->Gzang += imu->Gz * dt;
+	
 }
 
 
@@ -142,6 +149,8 @@ void MPU6050_Read_Accel_DMA_Complete(MPU6050_t *imu){
 	imu->Az = Az;
 }
 
+
+
 HAL_StatusTypeDef MPU6050_Read_Gyro_DMA(MPU6050_t *imu){
 	if (HAL_I2C_Mem_Read_DMA(imu->i2cHandle, MPU6050_ADDR, 0x43, 1, imu->gyroRxBuf, 8)){
 		return HAL_ERROR;
@@ -161,13 +170,56 @@ void MPU6050_Read_Gyro_DMA_Complete(MPU6050_t *imu){
 	float Gy = (float)Gyro_Y_RAW / 131.0;
 	float Gz = (float)Gyro_Z_RAW / 131.0;
 
+	imu->Gx = Gx - imu->Gxvelbias;
+	imu->Gy = Gy - imu->Gyvelbias;
+	imu->Gz = Gz - imu->Gzvelbias;
+
 	float dt = 0.01; // example: if sampling at 100 Hz
 
 	// Integrate angular velocity to get angle
-	imu->Gx += Gx * dt;
-	imu->Gy += Gy * dt;
-	imu->Gz += Gz * dt;
+	imu->Gxang += imu->Gx * dt;
+	imu->Gyang += imu->Gy * dt;
+	imu->Gzang += imu->Gz * dt;
+	printf("pitch:");
+    printf("[%.6f]\n", imu->Gxang);
+	printf("roll:");
+    printf("[%.6f]\n", imu->Gyang);
+}
 
+void Calibrate_Gyro(MPU6050_t *imu){
+    float Gx_sum = 0, Gy_sum = 0, Gz_sum = 0;
+    const int NUM_SAMPLES = 50;  // More samples for better accuracy
+    
+    // Reset biases to zero during calibration
+    imu->Gxvelbias = 0;
+    imu->Gyvelbias = 0; 
+    imu->Gzvelbias = 0;
+    
+    for (int i = 0; i < NUM_SAMPLES; i++){
+        uint8_t Rec_Data[6];
+        HAL_I2C_Mem_Read(&hi2c1, MPU6050_ADDR, 0x43, 1, Rec_Data, 6, 1000);
+        
+        // Get RAW angular velocities (no bias correction yet)
+        int16_t Gyro_X_RAW = (int16_t)(Rec_Data[0] << 8 | Rec_Data[1]);
+        int16_t Gyro_Y_RAW = (int16_t)(Rec_Data[2] << 8 | Rec_Data[3]);
+        int16_t Gyro_Z_RAW = (int16_t)(Rec_Data[4] << 8 | Rec_Data[5]);
+        
+        // Convert to degrees/sec
+        float Gx = (float)Gyro_X_RAW / 131.0;
+        float Gy = (float)Gyro_Y_RAW / 131.0;
+        float Gz = (float)Gyro_Z_RAW / 131.0;
+        
+        Gx_sum += Gx;
+        Gy_sum += Gy;
+        Gz_sum += Gz;
+        
+        HAL_Delay(5);  // Small delay between samples
+    }
+    
+    // Calculate average bias
+    imu->Gxvelbias = Gx_sum / NUM_SAMPLES;
+    imu->Gyvelbias = Gy_sum / NUM_SAMPLES;
+    imu->Gzvelbias = Gz_sum / NUM_SAMPLES;
 }
 
 HAL_StatusTypeDef MPU6050_ClearInterrupt(MPU6050_t *imu){

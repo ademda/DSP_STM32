@@ -27,8 +27,10 @@ Core/Src/stm32f4xx_it.o: ../Core/Src/stm32f4xx_it.c ../Core/Inc/main.h \
  ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr.h \
  ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr_ex.h \
  ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h \
- C:/Users/dalya/STM32CubeIDE/workspace_1.18.1/DSP_Test1/MPU6050/Inc/mpu6050.h \
- C:/Users/dalya/STM32CubeIDE/workspace_1.18.1/DSP_Test1/Filters/Inc/FIRFilter.h \
+ C:/Users/dalya/STM32CubeIDE/workspace_1.18.1/DSP_Test1_old/DSP_Test1_old/MPU6050/Inc/mpu6050.h \
+ C:/Users/dalya/STM32CubeIDE/workspace_1.18.1/DSP_Test1_old/DSP_Test1_old/Filters/Inc/FIRFilter.h \
+ C:/Users/dalya/STM32CubeIDE/workspace_1.18.1/DSP_Test1_old/DSP_Test1_old/Filters/Inc/KalmanRollPitch.h \
+ C:/Users/dalya/STM32CubeIDE/workspace_1.18.1/DSP_Test1_old/DSP_Test1_old/Filters/Inc/matrix_op.h \
  ../Core/Inc/stm32f4xx_it.h
 ../Core/Inc/main.h:
 ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h:
@@ -59,6 +61,8 @@ Core/Src/stm32f4xx_it.o: ../Core/Src/stm32f4xx_it.c ../Core/Inc/main.h \
 ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr.h:
 ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr_ex.h:
 ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h:
-C:/Users/dalya/STM32CubeIDE/workspace_1.18.1/DSP_Test1/MPU6050/Inc/mpu6050.h:
-C:/Users/dalya/STM32CubeIDE/workspace_1.18.1/DSP_Test1/Filters/Inc/FIRFilter.h:
+C:/Users/dalya/STM32CubeIDE/workspace_1.18.1/DSP_Test1_old/DSP_Test1_old/MPU6050/Inc/mpu6050.h:
+C:/Users/dalya/STM32CubeIDE/workspace_1.18.1/DSP_Test1_old/DSP_Test1_old/Filters/Inc/FIRFilter.h:
+C:/Users/dalya/STM32CubeIDE/workspace_1.18.1/DSP_Test1_old/DSP_Test1_old/Filters/Inc/KalmanRollPitch.h:
+C:/Users/dalya/STM32CubeIDE/workspace_1.18.1/DSP_Test1_old/DSP_Test1_old/Filters/Inc/matrix_op.h:
 ../Core/Inc/stm32f4xx_it.h:

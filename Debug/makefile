@@ -36,34 +36,34 @@ $(wildcard ../makefile.init) \
 $(wildcard ../makefile.targets) \
 
 
-BUILD_ARTIFACT_NAME := DSP_Test1
+BUILD_ARTIFACT_NAME := DSP_Test1_old
 BUILD_ARTIFACT_EXTENSION := elf
 BUILD_ARTIFACT_PREFIX :=
 BUILD_ARTIFACT := $(BUILD_ARTIFACT_PREFIX)$(BUILD_ARTIFACT_NAME)$(if $(BUILD_ARTIFACT_EXTENSION),.$(BUILD_ARTIFACT_EXTENSION),)
 
 # Add inputs and outputs from these tool invocations to the build variables 
 EXECUTABLES += \
-DSP_Test1.elf \
+DSP_Test1_old.elf \
 
 MAP_FILES += \
-DSP_Test1.map \
+DSP_Test1_old.map \
 
 SIZE_OUTPUT += \
 default.size.stdout \
 
 OBJDUMP_LIST += \
-DSP_Test1.list \
+DSP_Test1_old.list \
 
 
 # All Target
 all: main-build
 
 # Main-build Target
-main-build: DSP_Test1.elf secondary-outputs
+main-build: DSP_Test1_old.elf secondary-outputs
 
 # Tool invocations
-DSP_Test1.elf DSP_Test1.map: $(OBJS) $(USER_OBJS) C:\Users\dalya\STM32CubeIDE\workspace_1.18.1\DSP_Test1\STM32F401RETX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "DSP_Test1.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"C:\Users\dalya\STM32CubeIDE\workspace_1.18.1\DSP_Test1\STM32F401RETX_FLASH.ld" --specs=nosys.specs -Wl,-Map="DSP_Test1.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -u _printf_float -Wl,--start-group -lc -lm -Wl,--end-group
+DSP_Test1_old.elf DSP_Test1_old.map: $(OBJS) $(USER_OBJS) C:\Users\dalya\STM32CubeIDE\workspace_1.18.1\DSP_Test1_old\DSP_Test1_old\STM32F401RETX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-gcc -o "DSP_Test1_old.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"C:\Users\dalya\STM32CubeIDE\workspace_1.18.1\DSP_Test1_old\DSP_Test1_old\STM32F401RETX_FLASH.ld" --specs=nosys.specs -Wl,-Map="DSP_Test1_old.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -u _printf_float -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 
@@ -72,14 +72,14 @@ default.size.stdout: $(EXECUTABLES) makefile objects.list $(OPTIONAL_TOOL_DEPS)
 	@echo 'Finished building: $@'
 	@echo ' '
 
-DSP_Test1.list: $(EXECUTABLES) makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-objdump -h -S $(EXECUTABLES) > "DSP_Test1.list"
+DSP_Test1_old.list: $(EXECUTABLES) makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-objdump -h -S $(EXECUTABLES) > "DSP_Test1_old.list"
 	@echo 'Finished building: $@'
 	@echo ' '
 
 # Other Targets
 clean:
-	-$(RM) DSP_Test1.elf DSP_Test1.list DSP_Test1.map default.size.stdout
+	-$(RM) DSP_Test1_old.elf DSP_Test1_old.list DSP_Test1_old.map default.size.stdout
 	-@echo ' '
 
 secondary-outputs: $(SIZE_OUTPUT) $(OBJDUMP_LIST)

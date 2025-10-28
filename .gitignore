@@ -1,0 +1,25 @@
+# STM32CubeIDE
+Debug/
+Release/
+*.launch
+.metadata/
+.settings/
+.project
+.cproject
+
+# Build artifacts
+*.o
+*.elf
+*.bin
+*.hex
+*.map
+*.list
+
+# IDE files
+*.swp
+*.swo
+*~
+
+# OS files
+Thumbs.db
+.DS_Store

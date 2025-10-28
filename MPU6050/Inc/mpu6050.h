@@ -40,15 +40,21 @@ typedef struct{
 	float Gx;
 	float Gy;
 	float Gz;
+	float Gxang;
+	float Gyang;
+	float Gzang;
+	float Gxvelbias;
+	float Gyvelbias;
+	float Gzvelbias;
 	/*Reading status*/
 	uint8_t state;
 } MPU6050_t;
 
 HAL_StatusTypeDef MPU6050_Init(MPU6050_t *imu);
 
-void MPU6050_Read_Accel(float *pAx, float *pAy, float *pAz, float *pitch, float* roll);
+void MPU6050_Read_Accel(MPU6050_t *imu);
 
-void MPU6050_Read_Gyro(float *pGx, float *pGy, float *pGz);
+void MPU6050_Read_Gyro(MPU6050_t *imu);
 
 HAL_StatusTypeDef MPU6050_Read_Accel_DMA(MPU6050_t *imu);
 
@@ -59,5 +65,7 @@ HAL_StatusTypeDef MPU6050_Read_Gyro_DMA(MPU6050_t *imu);
 void MPU6050_Read_Gyro_DMA_Complete(MPU6050_t *imu);
 
 HAL_StatusTypeDef MPU6050_ClearInterrupt(MPU6050_t *imu);
+
+void Calibrate_Gyro(MPU6050_t *imu);
 
 #endif /* INC_MPU6050_H_ */

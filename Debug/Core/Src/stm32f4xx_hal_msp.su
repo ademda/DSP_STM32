@@ -1,3 +1,15 @@
+C:/Users/dalya/STM32CubeIDE/workspace_1.18.1/DSP_Test1_old/DSP_Test1_old/Filters/Inc/matrix_op.h:21:13:_mulmat	40	static
+C:/Users/dalya/STM32CubeIDE/workspace_1.18.1/DSP_Test1_old/DSP_Test1_old/Filters/Inc/matrix_op.h:40:13:_mulvec	32	static
+C:/Users/dalya/STM32CubeIDE/workspace_1.18.1/DSP_Test1_old/DSP_Test1_old/Filters/Inc/matrix_op.h:55:13:_transpose	32	static
+C:/Users/dalya/STM32CubeIDE/workspace_1.18.1/DSP_Test1_old/DSP_Test1_old/Filters/Inc/matrix_op.h:65:13:_addmat	32	static
+C:/Users/dalya/STM32CubeIDE/workspace_1.18.1/DSP_Test1_old/DSP_Test1_old/Filters/Inc/matrix_op.h:77:13:_negate	32	static
+C:/Users/dalya/STM32CubeIDE/workspace_1.18.1/DSP_Test1_old/DSP_Test1_old/Filters/Inc/matrix_op.h:87:13:_addeye	24	static
+C:/Users/dalya/STM32CubeIDE/workspace_1.18.1/DSP_Test1_old/DSP_Test1_old/Filters/Inc/matrix_op.h:99:12:_choldc1	48	static
+C:/Users/dalya/STM32CubeIDE/workspace_1.18.1/DSP_Test1_old/DSP_Test1_old/Filters/Inc/matrix_op.h:123:12:_choldcsl	48	static
+C:/Users/dalya/STM32CubeIDE/workspace_1.18.1/DSP_Test1_old/DSP_Test1_old/Filters/Inc/matrix_op.h:148:12:_cholsl	56	static
+C:/Users/dalya/STM32CubeIDE/workspace_1.18.1/DSP_Test1_old/DSP_Test1_old/Filters/Inc/matrix_op.h:180:13:_addvec	32	static
+C:/Users/dalya/STM32CubeIDE/workspace_1.18.1/DSP_Test1_old/DSP_Test1_old/Filters/Inc/matrix_op.h:189:13:_sub	32	static
+C:/Users/dalya/STM32CubeIDE/workspace_1.18.1/DSP_Test1_old/DSP_Test1_old/Filters/Inc/matrix_op.h:198:13:invert	56	dynamic
 ../Core/Src/stm32f4xx_hal_msp.c:66:6:HAL_MspInit	16	static
 ../Core/Src/stm32f4xx_hal_msp.c:91:6:HAL_I2C_MspInit	48	static
 ../Core/Src/stm32f4xx_hal_msp.c:166:6:HAL_I2C_MspDeInit	16	static

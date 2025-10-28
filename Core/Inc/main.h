@@ -33,6 +33,7 @@ extern "C" {
 /* USER CODE BEGIN Includes */
 #include "mpu6050.h"
 #include "FIRFilter.h"
+#include "KalmanRollPitch.h"
 #include <stdio.h>
 #include <math.h>
 #include <string.h>

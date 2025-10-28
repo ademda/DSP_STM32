@@ -49,7 +49,23 @@ UART_HandleTypeDef huart2;
 /* USER CODE BEGIN PV */
 MPU6050_t imu;
 FIRFilter lpfAccx; // instance for filtering accel values for x axis
-float Ax, Ay, Az, Gx, Gy, Gz;
+MPU6050_t imu;
+KalmanRollPitch_t kal;
+float FIR_filtred_ax;
+float FIR_filtred_ay;
+float FIR_filtred_az;
+float FIR_filtred_gx;
+float FIR_filtred_gy;
+float FIR_filtred_gz;
+float Pcov_init = KALMAN_P_INIT;
+float Q_cov[4] = {KALMAN_Q, 0.0f,
+				          0.0f, KALMAN_Q};
+float R_cov[9] = {KALMAN_R, 0.0f, 0.0f,
+                  0.0f, KALMAN_R, 0.0f,
+                  0.0f, 0.0f, KALMAN_R};
+uint32_t kalmanUpTimer, kalmanPredTimer, kalmanLogTimer;
+float kal_theta_deg = 0;
+float kal_phi_deg = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -99,9 +115,11 @@ int main(void)
   MX_I2C1_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
+  KalmanRollPitch_Init(&kal, Pcov_init, Q_cov, R_cov);
   if (MPU6050_Init(&imu) != HAL_OK){
 	  Error_Handler();
   }
+  Calibrate_Gyro(&imu);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -111,8 +129,25 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-	 float filtred_ax = FIRFilter_Update(&lpfAccx, imu.Ax);
-	 printf("%.3f,%.3f\r\n", (imu.Ax * 1000), (filtred_ax * 1000));
+	  if ((HAL_GetTick() - kalmanPredTimer) >= KALMAN_PREDICT_PERIOD_MS){
+		  //KalmanRollPitch_Predict(&kal, &imu, KALMAN_PREDICT_PERIOD_MS);
+		  kalmanPredTimer = HAL_GetTick();
+	  }
+
+	  if ((HAL_GetTick() - kalmanUpTimer) >= KALMAN_UPDATE_PERIOD_MS){
+		  //KalmanRollPitch_Update(&kal, &imu);
+		  kalmanUpTimer = HAL_GetTick();
+	  }
+
+	  if ((HAL_GetTick() - kalmanLogTimer) >= LOGGING_PERIOD_MS){
+		  kal_phi_deg = kal.phi_rad * 180 / 3.1416;
+		  kal_theta_deg= kal.theta_rad * 180 / 3.1416;
+		  //phi:roll; theta:pitch
+		  //printf("%.3f,%.3f\r\n", (imu.roll), (imu.pitch));
+
+		  kalmanLogTimer = HAL_GetTick();
+		  //printf("%.3f,%.3f,%.3f\r\n", (imu.pitch), (kal.theta_rad));
+	  }
   }
   /* USER CODE END 3 */
 }
@@ -290,7 +325,7 @@ int _write(int file, char *ptr, int len)
 
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin){
 	if (GPIO_Pin == IMU_IT_Pin){
-		if (1){ //imu.state == MPU6050_IDLE
+		if (imu.state == MPU6050_IDLE){ //imu.state == MPU6050_IDLE
 			MPU6050_Read_Accel_DMA(&imu);
 			imu.state = MPU6050_ACCEL_READING;
 		}
@@ -301,22 +336,27 @@ void HAL_I2C_MemRxCpltCallback(I2C_HandleTypeDef *hi2c){
 	if (hi2c->Instance == I2C1){
 		if (imu.state == MPU6050_ACCEL_READING){
 		  MPU6050_Read_Accel_DMA_Complete(&imu);
-		  /* FILTER Accel Data */
+		  // FILTER Accel Data
+		  FIR_filtred_ax = FIRFilter_Update(&lpfAccx, imu.Ax);
+		  FIR_filtred_ay = FIRFilter_Update(&lpfAccx, imu.Ay);
+		  FIR_filtred_az = FIRFilter_Update(&lpfAccx, imu.Az);
+		  //float IIR_filtred_ax = IIRFilter_Order1_Updrate(&IIRlpfAccx, imu.Ax);
+		  //IIR_Mov_Avg_ax = IIRFilter_Mov_Avg_Update(&IIRmov_avg_filter_lp_Accx, imu.Ax);
+		  //printf("%.3f,%.3f,%.3f\r\n", (imu.Ax * 5000), (FIR_filtred_ax * 5000), (IIR_Mov_Avg_ax*5000));
+		  //printf("%.3f,%.3f\r\n", (imu.Ax * 5000), (IIR_Mov_Avg_ax*5000));
+		   // Print Raw and Filtered Values for Serial Plotter
 
 
-		  /* Print Raw and Filtered Values for Serial Plotter */
-
-
-		  /*MPU6050_Read_Gyro_DMA(&imu);
-		  imu.state = MPU6050_GYRO_READING;*/
+		  MPU6050_Read_Gyro_DMA(&imu);
+		  imu.state = MPU6050_GYRO_READING;
 		}
-		/*else if (imu.state == MPU6050_GYRO_READING){
+		else if (imu.state == MPU6050_GYRO_READING){
 		  MPU6050_Read_Gyro_DMA_Complete(&imu);
 		  if (MPU6050_ClearInterrupt(&imu)){
 			  Error_Handler();
 		  }
 		  imu.state = MPU6050_IDLE;
-		}*/
+		}
 	}
 }
 

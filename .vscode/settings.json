@@ -1,0 +1,6 @@
+{
+    "files.associations": {
+        "kalmanrollpitch.h": "c",
+        "main.h": "c"
+    }
+}

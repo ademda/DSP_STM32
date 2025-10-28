@@ -22,4 +22,7 @@
 "./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_rcc_ex.o"
 "./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_uart.o"
 "./Filters/Src/FIRFilter.o"
+"./Filters/Src/IIRFilter_Moving_Avg.o"
+"./Filters/Src/IIRFilter_Order1.o"
+"./Filters/Src/KalmanRollPitch.o"
 "./MPU6050/Src/mpu6050.o"
