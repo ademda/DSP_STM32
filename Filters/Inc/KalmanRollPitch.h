@@ -12,12 +12,12 @@
 #include "matrix_op.h"
 #define g ((float) 9.80665f)
 
-#define KALMAN_P_INIT 0.1f
-#define KALMAN_Q 0.01f
-#define KALMAN_R 0.01f
+#define KALMAN_P_INIT 0.001f     // slightly higher initial uncertainty  
+#define KALMAN_Q 0.00001f    // much bigger - reduce drift
+#define KALMAN_R 80.0f     // much higher - target K values around 0.001-0.01
 
 #define KALMAN_PREDICT_PERIOD_MS 		10
-#define KALMAN_UPDATE_PERIOD_MS			100
+#define KALMAN_UPDATE_PERIOD_MS			10
 #define LOGGING_PERIOD_MS				100
 //K :kalman gain 2*3
 typedef struct {

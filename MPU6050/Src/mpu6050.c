@@ -69,11 +69,11 @@ HAL_StatusTypeDef MPU6050_Init(MPU6050_t *imu){
         Error_Handler();
     }
 
-	Data = 0x01;
+	/*Data = 0x01;
 	//Enable MPU6050 INT interrupt
 	if (HAL_I2C_Mem_Write(&hi2c1, MPU6050_ADDR, IT_ENABLE_REG, 1, &Data, 1, 1000)){
 		Error_Handler();
-	}
+	}*/
 	return HAL_OK;
 }
 
@@ -90,8 +90,8 @@ void MPU6050_Read_Accel(MPU6050_t *imu){
 	float Az = (float)Accel_Z_RAW / 16384.0 * g;
 
 	// Compute tilt angles (in degrees)
-	imu->pitch = atan2f(Ay, sqrtf(Ax * Ax + Az * Az));
-	imu->roll  = atan2f(-Ax, sqrtf(Ay * Ay + Az * Az));
+	imu->roll  = atan2f(Ay, sqrtf(Ax * Ax + Az * Az));   // phi = roll (Ay-based)
+	imu->pitch = atan2f(-Ax, sqrtf(Ay * Ay + Az * Az));  // theta = pitch (Ax-based)
 	imu->Ax = Ax;
 	imu->Ay = Ay;
 	imu->Az = Az;
@@ -114,16 +114,33 @@ void MPU6050_Read_Gyro(MPU6050_t *imu){
 	float Gy = (float)Gyro_Y_RAW / 131.0;
 	float Gz = (float)Gyro_Z_RAW / 131.0;
 	
-	imu->Gx = (Gx - imu->Gxvelbias)*(M_PI / 180.0f);
-	imu->Gy = (Gy - imu->Gyvelbias)*(M_PI / 180.0f);
-	imu->Gz = (Gz - imu->Gzvelbias)*(M_PI / 180.0f);
-	
-	float dt = 0.01; // example: if sampling at 100 Hz
+	if (imu->calib_status == MPU6050_CALIBRATING){
+		calib_iter++;
+		Gx_sum += Gx;
+        Gy_sum += Gy;
+        Gz_sum += Gz;
+		if (calib_iter >= NUM_SAMPLES){
+			imu->Gxvelbias = Gx_sum / NUM_SAMPLES;
+    		imu->Gyvelbias = Gy_sum / NUM_SAMPLES;
+    		imu->Gzvelbias = Gz_sum / NUM_SAMPLES;
+			imu->calib_status = MPU6050_CALIBRATED;
+		}
+	}
+	else if (imu->calib_status == MPU6050_CALIBRATED){
+		imu->Gx = (Gx - imu->Gxvelbias)*(M_PI / 180.0f);
+		imu->Gy = (Gy - imu->Gyvelbias)*(M_PI / 180.0f);
+		imu->Gz = (Gz - imu->Gzvelbias)*(M_PI / 180.0f);
+		float dt = 0.01; // example: if sampling at 100 Hz
 
-	// Integrate angular velocity to get angle
-	imu->Gxang += imu->Gx * dt;
-	imu->Gyang += imu->Gy * dt;
-	imu->Gzang += imu->Gz * dt;
+		// Integrate angular velocity to get angle
+		imu->Gxang += imu->Gx * dt;
+		imu->Gyang += imu->Gy * dt;
+		imu->Gzang += imu->Gz * dt;
+		/*printf("pitch:");
+		printf("[%.6f]\n", imu->Gxang);
+		printf("roll:");
+		printf("[%.6f]\n", imu->Gyang);*/
+	}
 	
 }
 
