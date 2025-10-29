@@ -10,7 +10,7 @@
 
 #include "main.h"
 #include "matrix_op.h"
-#define g ((float) 9.81f)
+#define g ((float) 9.80665f)
 
 #define KALMAN_P_INIT 0.1f
 #define KALMAN_Q 0.01f

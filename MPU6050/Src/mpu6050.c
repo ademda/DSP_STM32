@@ -85,13 +85,13 @@ void MPU6050_Read_Accel(MPU6050_t *imu){
 	int16_t Accel_Y_RAW = (int16_t)(Rec_Data[2] << 8 | Rec_Data [3]);
 	int16_t Accel_Z_RAW = (int16_t)(Rec_Data[4] << 8 | Rec_Data [5]);
 
-	float Ax = (float)Accel_X_RAW / 16384.0;
-	float Ay = (float)Accel_Y_RAW / 16384.0;
-	float Az = (float)Accel_Z_RAW / 16384.0;
+	float Ax = (float)Accel_X_RAW / 16384.0 * g;
+	float Ay = (float)Accel_Y_RAW / 16384.0 * g;
+	float Az = (float)Accel_Z_RAW / 16384.0 * g;
 
 	// Compute tilt angles (in degrees)
-	imu->pitch = atan2f(Ay, sqrtf(Ax * Ax + Az * Az)) * 180.0f / M_PI;
-	imu->roll  = atan2f(-Ax, sqrtf(Ay * Ay + Az * Az)) * 180.0f / M_PI;
+	imu->pitch = atan2f(Ay, sqrtf(Ax * Ax + Az * Az));
+	imu->roll  = atan2f(-Ax, sqrtf(Ay * Ay + Az * Az));
 	imu->Ax = Ax;
 	imu->Ay = Ay;
 	imu->Az = Az;
@@ -114,9 +114,9 @@ void MPU6050_Read_Gyro(MPU6050_t *imu){
 	float Gy = (float)Gyro_Y_RAW / 131.0;
 	float Gz = (float)Gyro_Z_RAW / 131.0;
 	
-	imu->Gx = Gx - imu->Gxvelbias;
-	imu->Gy = Gy - imu->Gyvelbias;
-	imu->Gz = Gz - imu->Gzvelbias;
+	imu->Gx = (Gx - imu->Gxvelbias)*(M_PI / 180.0f);
+	imu->Gy = (Gy - imu->Gyvelbias)*(M_PI / 180.0f);
+	imu->Gz = (Gz - imu->Gzvelbias)*(M_PI / 180.0f);
 	
 	float dt = 0.01; // example: if sampling at 100 Hz
 
@@ -140,13 +140,13 @@ void MPU6050_Read_Accel_DMA_Complete(MPU6050_t *imu){
 	int16_t Accel_Y_RAW = (int16_t)(imu->accRxBuf[2] << 8 | imu->accRxBuf [3]);
 	int16_t Accel_Z_RAW = (int16_t)(imu->accRxBuf[4] << 8 | imu->accRxBuf [5]);
 
-	float Ax = (float)Accel_X_RAW / 16384.0;
-	float Ay = (float)Accel_Y_RAW / 16384.0;
-	float Az = (float)Accel_Z_RAW / 16384.0;
+	float Ax = (float)Accel_X_RAW / 16384.0 * g;
+	float Ay = (float)Accel_Y_RAW / 16384.0 * g;
+	float Az = (float)Accel_Z_RAW / 16384.0 * g;
 
 	// Compute tilt angles (in degrees)
-	imu->pitch = atan2f(Ay, sqrtf(Ax * Ax + Az * Az)) * 180.0f / M_PI;
-	imu->roll  = atan2f(-Ax, sqrtf(Ay * Ay + Az * Az)) * 180.0f / M_PI;
+	imu->pitch = atan2f(Ay, sqrtf(Ax * Ax + Az * Az));
+	imu->roll  = atan2f(-Ax, sqrtf(Ay * Ay + Az * Az));
 	imu->Ax = Ax;
 	imu->Ay = Ay;
 	imu->Az = Az;
@@ -184,9 +184,9 @@ void MPU6050_Read_Gyro_DMA_Complete(MPU6050_t *imu){
 		}
 	}
 	else if (imu->calib_status == MPU6050_CALIBRATED){
-		imu->Gx = Gx - imu->Gxvelbias ;
-		imu->Gy = Gy - imu->Gyvelbias ;
-		imu->Gz = Gz - imu->Gzvelbias ;
+		imu->Gx = (Gx - imu->Gxvelbias)*(M_PI / 180.0f);
+		imu->Gy = (Gy - imu->Gyvelbias)*(M_PI / 180.0f);
+		imu->Gz = (Gz - imu->Gzvelbias)*(M_PI / 180.0f);
 		float dt = 0.01; // example: if sampling at 100 Hz
 
 		// Integrate angular velocity to get angle
