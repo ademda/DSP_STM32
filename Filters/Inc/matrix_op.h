@@ -1,8 +1,8 @@
 /*
  * matrix_op.h
  *
- *  Created on: Oct 27, 2025
- *      Author: dalya
+ * 
+ *  Author: Simon D. Levy
  */
 
 #ifndef INC_MATRIX_OP_H_

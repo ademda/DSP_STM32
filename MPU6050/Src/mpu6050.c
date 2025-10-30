@@ -90,8 +90,8 @@ void MPU6050_Read_Accel(MPU6050_t *imu){
 	float Az = (float)Accel_Z_RAW / 16384.0 * g;
 
 	// Compute tilt angles (in degrees)
-	imu->roll  = atan2f(Ay, sqrtf(Ax * Ax + Az * Az));   // phi = roll (Ay-based)
-	imu->pitch = atan2f(-Ax, sqrtf(Ay * Ay + Az * Az));  // theta = pitch (Ax-based)
+	imu->roll  = atan2f(Ay, sqrtf(Ax * Ax + Az * Az));  
+	imu->pitch = atan2f(-Ax, sqrtf(Ay * Ay + Az * Az)); 
 	imu->Ax = Ax;
 	imu->Ay = Ay;
 	imu->Az = Az;
@@ -101,7 +101,6 @@ void MPU6050_Read_Gyro(MPU6050_t *imu){
 
 	uint8_t Rec_Data[6] ;
 	memset(Rec_Data, 0,sizeof(Rec_Data));
-	// Read 6 BYTES of data starting from GYRO_XOUT_H register
 	if (HAL_I2C_Mem_Read (&hi2c1, MPU6050_ADDR, 0x43, 1, Rec_Data, 6, 1000)){
 		Error_Handler();
 	}
@@ -132,14 +131,10 @@ void MPU6050_Read_Gyro(MPU6050_t *imu){
 		imu->Gz = (Gz - imu->Gzvelbias)*(M_PI / 180.0f);
 		float dt = 0.01; // example: if sampling at 100 Hz
 
-		// Integrate angular velocity to get angle
 		imu->Gxang += imu->Gx * dt;
 		imu->Gyang += imu->Gy * dt;
 		imu->Gzang += imu->Gz * dt;
-		/*printf("pitch:");
-		printf("[%.6f]\n", imu->Gxang);
-		printf("roll:");
-		printf("[%.6f]\n", imu->Gyang);*/
+
 	}
 	
 }
@@ -162,8 +157,8 @@ void MPU6050_Read_Accel_DMA_Complete(MPU6050_t *imu){
 	float Az = (float)Accel_Z_RAW / 16384.0 * g;
 
 	// Compute tilt angles (in degrees)
-	imu->pitch = atan2f(Ay, sqrtf(Ax * Ax + Az * Az));
-	imu->roll  = atan2f(-Ax, sqrtf(Ay * Ay + Az * Az));
+	imu->roll = atan2f(Ay, sqrtf(Ax * Ax + Az * Az));
+	imu->pitch  = atan2f(-Ax, sqrtf(Ay * Ay + Az * Az));
 	imu->Ax = Ax;
 	imu->Ay = Ay;
 	imu->Az = Az;
@@ -206,14 +201,9 @@ void MPU6050_Read_Gyro_DMA_Complete(MPU6050_t *imu){
 		imu->Gz = (Gz - imu->Gzvelbias)*(M_PI / 180.0f);
 		float dt = 0.01; // example: if sampling at 100 Hz
 
-		// Integrate angular velocity to get angle
 		imu->Gxang += imu->Gx * dt;
 		imu->Gyang += imu->Gy * dt;
 		imu->Gzang += imu->Gz * dt;
-		/*printf("pitch:");
-		printf("[%.6f]\n", imu->Gxang);
-		printf("roll:");
-		printf("[%.6f]\n", imu->Gyang);*/
 	}
 }
 

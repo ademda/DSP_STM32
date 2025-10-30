@@ -1,6 +1,7 @@
 {
     "files.associations": {
         "kalmanrollpitch.h": "c",
-        "main.h": "c"
+        "main.h": "c",
+        "firfilter_moving_avg.h": "c"
     }
 }

@@ -37,6 +37,7 @@ extern "C" {
 #include <stdio.h>
 #include <math.h>
 #include <string.h>
+#include "matrix_op.h"
 /* USER CODE END Includes */
 
 /* Exported types ------------------------------------------------------------*/

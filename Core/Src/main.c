@@ -46,14 +46,11 @@ UART_HandleTypeDef huart2;
 
 /* USER CODE BEGIN PV */
 MPU6050_t imu;
-FIRFilter lpfAccx; // instance for filtering accel values for x axis
 KalmanRollPitch_t kal;
-float FIR_filtred_ax;
-float FIR_filtred_ay;
-float FIR_filtred_az;
-float FIR_filtred_gx;
-float FIR_filtred_gy;
-float FIR_filtred_gz;
+float kal_phi_ang, kal_theta_ang;
+float imu_pitch_ang, imu_roll_ang;
+float gyro_roll_ang, gyro_pitch_ang;
+
 float Pcov_init = KALMAN_P_INIT;
 float Q_cov[4] = {KALMAN_Q, 0.0f,
 				          0.0f, KALMAN_Q};
@@ -61,8 +58,7 @@ float R_cov[9] = {KALMAN_R, 0.0f, 0.0f,
                   0.0f, KALMAN_R, 0.0f,
                   0.0f, 0.0f, KALMAN_R};
 uint32_t kalmanUpTimer, kalmanPredTimer, kalmanLogTimer;
-float kal_theta_deg = 0;
-float kal_phi_deg = 0;
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -125,26 +121,32 @@ int main(void)
     /* USER CODE BEGIN 3 */
     if (imu.calib_status == MPU6050_CALIBRATED){
       if ((HAL_GetTick() - kalmanPredTimer) >= KALMAN_PREDICT_PERIOD_MS){
-    	MPU6050_Read_Gyro(&imu);
+    	  MPU6050_Read_Gyro(&imu);
         KalmanRollPitch_Predict(&kal, &imu, KALMAN_PREDICT_PERIOD_MS / 1000.0f);
         kalmanPredTimer = HAL_GetTick();
       }
 
       if ((HAL_GetTick() - kalmanUpTimer) >= KALMAN_UPDATE_PERIOD_MS){
-    	MPU6050_Read_Accel(&imu);
+    	  MPU6050_Read_Accel(&imu);
         KalmanRollPitch_Update(&kal, &imu);
         kalmanUpTimer = HAL_GetTick();
       }
 
       if ((HAL_GetTick() - kalmanLogTimer) >= LOGGING_PERIOD_MS){
-        kal_phi_deg = kal.phi_rad * 180 / 3.1416;
-        kal_theta_deg= kal.theta_rad * 180 / 3.1416;
-        //phi:roll; theta:pitch
-        //printf("%.3f,%.3f\r\n", (imu.roll), (imu.pitch));
-
+        kal_phi_ang = kal.phi_rad  * 180.0f / M_PI;
+        kal_theta_ang = (kal.theta_rad  * 180.0f / M_PI);
+        imu_pitch_ang = imu.pitch * 180.0f / M_PI;
+        imu_roll_ang = imu.roll * 180.0f / M_PI;
+        gyro_roll_ang = imu.Gxang * 180 / M_PI;
+        gyro_pitch_ang = imu.Gyang * 180 / M_PI;
         kalmanLogTimer = HAL_GetTick();
-        //printf("%.3f,%.3f,%.3f\r\n", (imu.pitch), (kal.theta_rad));
-      }
+        // Arduino Serial Plotter compatible format: tab-separated values
+        /*printf("%.3f\t%.3f\t%.3f\r\n",
+          imu_roll_ang, kal_phi_ang,gyro_roll_ang);*/
+
+      	printf("%.3f\t%.3f\t%.3f\r\n",
+      	  imu_pitch_ang, kal_theta_ang,gyro_pitch_ang);
+	    }
     }
     else if (imu.calib_status == MPU6050_CALIBRATING){
       MPU6050_Read_Gyro(&imu);
