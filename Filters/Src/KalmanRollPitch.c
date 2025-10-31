@@ -147,7 +147,7 @@ void KalmanRollPitch_Update(KalmanRollPitch_t *kal, MPU6050_t *imu){
     kal->phi_rad   += K[0] * y[0] + K[1] * y[1] + K[2] * y[2];
     kal->theta_rad += K[3] * y[0] + K[4] * y[1] + K[5] * y[2];
 
-    // Covariance update: P = (I - K C) P (I - K C)' + K R K'
+    // Covariance update: P = (I - K C) P 
     float K_C[4] = {0}; // 2x2 = K(2x3) * C(3x2)
     _mulmat(K, C, K_C, 2, 3, 2);
 

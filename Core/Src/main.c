@@ -127,7 +127,7 @@ int main(void)
       }
 
       if ((HAL_GetTick() - kalmanUpTimer) >= KALMAN_UPDATE_PERIOD_MS){
-    	  MPU6050_Read_Accel(&imu);
+    	MPU6050_Read_Accel(&imu);
         KalmanRollPitch_Update(&kal, &imu);
         kalmanUpTimer = HAL_GetTick();
       }
